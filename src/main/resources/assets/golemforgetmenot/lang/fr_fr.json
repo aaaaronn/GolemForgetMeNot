@@ -8,6 +8,9 @@
 	"golemforgetmenot.config.completeStacks": "Compléter les piles",
 	"golemforgetmenot.config.completeStacks.tooltip": "Les golems complètent les piles partielles existantes avant d'utiliser les emplacements vides.",
 
+	"golemforgetmenot.config.prioritizeMatchingChests": "Privilégier les coffres contenant le même objet",
+	"golemforgetmenot.config.prioritizeMatchingChests.tooltip": "Les golems choisissent le coffre le plus proche qui contient le même objet et dispose de place. À défaut, ils choisissent le coffre vide le plus proche.",
+
 	"golemforgetmenot.config.heightReach": "Portée verticale (blocs)",
 	"golemforgetmenot.config.heightReach.tooltip": "Hauteur maximale à laquelle un golem de cuivre peut atteindre les coffres. Vanilla : 2. Au-delà de 4, des problèmes sont probables."
 }

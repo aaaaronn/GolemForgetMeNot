@@ -1,20 +1,30 @@
-![Mod icon, a copper golem with a ram stick](src/main/resources/assets/golemforgetmenot/icon.png)
+![Golem Forget Me Not icon](src/main/resources/assets/golemforgetmenot/icon.png)
 
 # Golem Forget Me Not
 
-A simple mod that adds a few QOL features to the copper golem
-- [Modrinth link](https://modrinth.com/mod/golem-forget-me-not)<br>
 
+Copper golem QOL Mod allowing them to sort items into matching chests first, remember more chests when searching, and reach chests higher off the ground.
 
-# Features
+[Download on Modrinth](https://modrinth.com/mod/golem-forget-me-not)
 
+## Features
 
-- Lets Copper Golems inspect more chests before cooldown (where they forget all previous chests) when attempting to sort an item, ending possible infinite searching loops.
-  - By default increased from 10 to 24 chests
-- Lets copper golems reach higher chests
-  - By default increased from 2 to 3
-- Lets Copper Golems insert items preferably by completing existing stacks before inserting them into empty slots.
-  - By default true
-- Cloth config API support - edit config without restarting game
+- **Matching chests first.** A golem carrying an item chooses the closest available chest that already contains that item and has room for more. If no matching chest has room, it chooses the closest empty chest.
+  - This nullifies `visitsUntilCooldown`, because it skips the entire searching phase.
+- **Fill partial stacks first.** Golems top up compatible stacks before using empty slots.
+- **Remember more chests.** Golems can remember up to 24 visited chests before taking a break and clearing their chest memory. (Vanilla remembers 10)
+  - Does nothing with `prioritizeMatchingChests` enabled
+- **Reach higher chests.** The default vertical reach is increased from 2 to 3 blocks.
 
-Customizable using the golem_forget_me_not.json in config or directly in game with cloth config API (optional)
+## Configuration
+
+Config is stored in `config/golem_forget_me_not.json`.
+Install both Mod Menu and Cloth Config API to edit the settings in-game.<br>
+`NOTE: On a dedicated server config can only be modified through the json`
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `prioritizeMatchingChests` | `true` | Set to `false` to restore the original chest searching behavior. |
+| `completeStacks` | `true` | Fill compatible partial stacks before using empty slots. |
+| `visitsUntilCooldown` | `24` | Maximum number of visited chests the golem remembers before cooldown. |
+| `heightReach` | `3` | Vertical reach in blocks, configurable from 2 to 4. |

@@ -8,6 +8,9 @@
 	"golemforgetmenot.config.completeStacks": "Complete stacks",
 	"golemforgetmenot.config.completeStacks.tooltip": "Golems fill existing partial stacks before using empty slots.",
 
+	"golemforgetmenot.config.prioritizeMatchingChests": "Prioritize matching chests",
+	"golemforgetmenot.config.prioritizeMatchingChests.tooltip": "Golems choose the nearest chest holding the same item with room for more, then fall back to the nearest empty chest.",
+
 	"golemforgetmenot.config.heightReach": "Vertical reach (blocks)",
 	"golemforgetmenot.config.heightReach.tooltip": "How high a copper golem can reach chests. Vanilla: 2. Values above 4 are likely to break."
 }
