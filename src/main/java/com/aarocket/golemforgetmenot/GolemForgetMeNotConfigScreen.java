@@ -14,10 +14,6 @@ import net.minecraft.network.chat.Component;
  */
 public final class GolemForgetMeNotConfigScreen {
 	// Defaults, mirroring the initial values in GolemForgetMeNotConfig (used by the "reset" buttons)
-	private static final int DEFAULT_VISITS_UNTIL_COOLDOWN = 24;
-	private static final boolean DEFAULT_COMPLETE_STACKS = true;
-	private static final int DEFAULT_HEIGHT_REACH = 3;
-
 	private GolemForgetMeNotConfigScreen() {}
 
 	public static Screen create(Screen parent) {
@@ -31,7 +27,7 @@ public final class GolemForgetMeNotConfigScreen {
 
 		general.addEntry(entries
 				.startIntField(Component.translatable("golemforgetmenot.config.visitsUntilCooldown"), GolemForgetMeNotConfig.getVisitsUntilCooldown())
-				.setDefaultValue(DEFAULT_VISITS_UNTIL_COOLDOWN)
+				.setDefaultValue(GolemForgetMeNotConfig.DEFAULT_VISITS_UNTIL_COOLDOWN)
 				.setMin(1)
 				.setTooltip(Component.translatable("golemforgetmenot.config.visitsUntilCooldown.tooltip"))
 				.setSaveConsumer(GolemForgetMeNotConfig::setVisitsUntilCooldown)
@@ -39,15 +35,22 @@ public final class GolemForgetMeNotConfigScreen {
 
 		general.addEntry(entries
 				.startBooleanToggle(Component.translatable("golemforgetmenot.config.completeStacks"), GolemForgetMeNotConfig.getCompleteStacks())
-				.setDefaultValue(DEFAULT_COMPLETE_STACKS)
+				.setDefaultValue(GolemForgetMeNotConfig.DEFAULT_COMPLETE_STACKS)
 				.setTooltip(Component.translatable("golemforgetmenot.config.completeStacks.tooltip"))
 				.setSaveConsumer(GolemForgetMeNotConfig::setCompleteStacks)
+				.build());
+
+		general.addEntry(entries
+				.startBooleanToggle(Component.translatable("golemforgetmenot.config.prioritizeMatchingChests"), GolemForgetMeNotConfig.getPrioritizeMatchingChests())
+				.setDefaultValue(GolemForgetMeNotConfig.DEFAULT_PRIORITIZE_MATCHING_CHESTS)
+				.setTooltip(Component.translatable("golemforgetmenot.config.prioritizeMatchingChests.tooltip"))
+				.setSaveConsumer(GolemForgetMeNotConfig::setPrioritizeMatchingChests)
 				.build());
 
 		// Range matches the clamping done in GolemForgetMeNotConfig.setHeightReach (2..4)
 		general.addEntry(entries
 				.startIntSlider(Component.translatable("golemforgetmenot.config.heightReach"), GolemForgetMeNotConfig.getHeightReach(), 2, 4)
-				.setDefaultValue(DEFAULT_HEIGHT_REACH)
+				.setDefaultValue(GolemForgetMeNotConfig.DEFAULT_HEIGHT_REACH)
 				.setTooltip(Component.translatable("golemforgetmenot.config.heightReach.tooltip"))
 				.setSaveConsumer(GolemForgetMeNotConfig::setHeightReach)
 				.build());

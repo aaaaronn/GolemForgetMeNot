@@ -27,6 +27,9 @@ public class GolemForgetmeNotConfigLoader {
             if (json.has("completeStacks")) {
                 GolemForgetMeNotConfig.setCompleteStacks(json.get("completeStacks").getAsBoolean());
             } else markRegenerate = true;
+            if (json.has("prioritizeMatchingChests")) {
+                GolemForgetMeNotConfig.setPrioritizeMatchingChests(json.get("prioritizeMatchingChests").getAsBoolean());
+            } else markRegenerate = true;
             if (json.has("heightReach")) {
                 GolemForgetMeNotConfig.setHeightReach(json.get("heightReach").getAsInt());
             } else markRegenerate = true;
@@ -45,6 +48,7 @@ public class GolemForgetmeNotConfigLoader {
             JsonObject json = new JsonObject();
             json.addProperty("visitsUntilCooldown", GolemForgetMeNotConfig.getVisitsUntilCooldown());
             json.addProperty("completeStacks", GolemForgetMeNotConfig.getCompleteStacks());
+            json.addProperty("prioritizeMatchingChests", GolemForgetMeNotConfig.getPrioritizeMatchingChests());
             json.addProperty("heightReach", GolemForgetMeNotConfig.getHeightReach());
 
             try (FileWriter writer = new FileWriter(CONFIG_FILE)) {

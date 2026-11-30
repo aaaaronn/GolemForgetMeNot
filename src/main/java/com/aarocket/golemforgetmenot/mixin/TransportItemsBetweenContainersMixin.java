@@ -12,18 +12,93 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Iterator;
+import java.util.Optional;
+import java.util.Set;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.behavior.TransportItemsBetweenContainers;
 import net.minecraft.world.entity.ai.behavior.TransportItemsBetweenContainers.TransportItemTarget;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 @Mixin(TransportItemsBetweenContainers.class)
 public abstract class TransportItemsBetweenContainersMixin {
 	@Shadow
 	protected abstract boolean canSeeAnyTargetSide(final TransportItemTarget target, final Level level, final PathfinderMob body, final Vec3 eyePosition);
+
+	@Shadow
+	protected abstract AABB getTargetSearchArea(PathfinderMob body);
+
+	@Shadow
+	protected abstract int getHorizontalSearchDistance(PathfinderMob body);
+
+	@Shadow
+	protected abstract TransportItemTarget isTargetValidToPick(PathfinderMob body, Level level, BlockEntity blockEntity,
+			Set<GlobalPos> visitedPositions, Set<GlobalPos> unreachablePositions, AABB searchArea);
+
+	@Inject(method = "getTransportTarget", at = @At("HEAD"), cancellable = true)
+	private void preferMatchingChests(ServerLevel level, PathfinderMob body, CallbackInfoReturnable<Optional<TransportItemTarget>> cir) {
+		ItemStack held = body.getMainHandItem();
+		if (!GolemForgetMeNotConfig.getPrioritizeMatchingChests() || held.isEmpty()) return;
+
+		AABB searchArea = this.getTargetSearchArea(body);
+		// Uses no class variables for now so doesn't need shadow
+		// getVisitedPositions(body)
+		Set<GlobalPos> visited = body.getBrain().getMemory(MemoryModuleType.VISITED_BLOCK_POSITIONS).orElse(Set.of());
+		// getUnreachablePositions(body)
+		Set<GlobalPos> unreachable = body.getBrain().getMemory(MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS).orElse(Set.of());
+		TransportItemTarget closestMatching = null;
+		TransportItemTarget closestEmpty = null;
+		double matchingDistance = Double.POSITIVE_INFINITY;
+		double emptyDistance = Double.POSITIVE_INFINITY;
+
+		for (ChunkPos chunkPos : ChunkPos.rangeClosed(ChunkPos.containing(body.blockPosition()), Math.floorDiv(this.getHorizontalSearchDistance(body), 16) + 1).toList()) {
+			LevelChunk chunk = level.getChunkSource().getChunkNow(chunkPos.x(), chunkPos.z());
+			if (chunk == null) continue;
+
+			for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+				if (!(blockEntity instanceof ChestBlockEntity)) continue;
+				double distance = blockEntity.getBlockPos().distToCenterSqr(body.position());
+				if (distance >= matchingDistance) continue;
+
+				TransportItemTarget candidate = this.isTargetValidToPick(body, level, blockEntity, visited, unreachable, searchArea);
+				if (candidate == null) continue;
+
+				Container inventory = candidate.container();
+				if (inventory.isEmpty()) {
+					if (distance < emptyDistance) {
+						closestEmpty = candidate;
+						emptyDistance = distance;
+					}
+					continue;
+				}
+
+				boolean hasMatchingItem = false;
+				boolean hasSpace = false;
+				for (ItemStack stack : inventory) {
+					hasMatchingItem |= ItemStack.isSameItem(stack, held);
+					hasSpace |= stack.isEmpty() || (ItemStack.isSameItemSameComponents(stack, held)
+							&& stack.getCount() < stack.getMaxStackSize());
+					if (hasMatchingItem && hasSpace) {
+						closestMatching = candidate;
+						matchingDistance = distance;
+						break;
+					}
+				}
+			}
+		}
+
+		cir.setReturnValue(Optional.ofNullable(closestMatching != null ? closestMatching : closestEmpty));
+	}
 
 	// Change the limit, basically modify all instances of the constant 10 in the markVisited function to instead check with the modifyVisits function
 	@ModifyConstant(

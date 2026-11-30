@@ -1,9 +1,15 @@
 package com.aarocket.golemforgetmenot;
 
 public class GolemForgetMeNotConfig {
-    private static int visitsUntilCooldown = 24;
-    private static boolean completeStacks = true;
-    private static int heightReach = 3;
+    public static final int DEFAULT_VISITS_UNTIL_COOLDOWN = 24;
+    public static final boolean DEFAULT_COMPLETE_STACKS = true;
+    public static final boolean DEFAULT_PRIORITIZE_MATCHING_CHESTS = true;
+    public static final int DEFAULT_HEIGHT_REACH = 3;
+
+    private static int visitsUntilCooldown = DEFAULT_VISITS_UNTIL_COOLDOWN;
+    private static boolean completeStacks = DEFAULT_COMPLETE_STACKS;
+    private static boolean prioritizeMatchingChests = DEFAULT_PRIORITIZE_MATCHING_CHESTS;
+    private static int heightReach = DEFAULT_HEIGHT_REACH;
 
     public static int getVisitsUntilCooldown() {
         return visitsUntilCooldown;
@@ -19,6 +25,14 @@ public class GolemForgetMeNotConfig {
 
     public static void setCompleteStacks(boolean value) {
         completeStacks = value;
+    }
+
+    public static boolean getPrioritizeMatchingChests() {
+        return prioritizeMatchingChests;
+    }
+
+    public static void setPrioritizeMatchingChests(boolean value) {
+        prioritizeMatchingChests = value;
     }
 
     public static int getHeightReach() {
