@@ -73,7 +73,7 @@ public abstract class TransportItemsBetweenContainersMixin {
 				TransportItemTarget candidate = this.isTargetValidToPick(body, level, blockEntity, visited, unreachable, searchArea);
 				if (candidate == null) continue;
 
-				Container inventory = candidate.container();
+				Container inventory = candidate.getBlockEntityContainer(level);
 				if (inventory.isEmpty()) {
 					if (distance < emptyDistance) {
 						closestEmpty = candidate;
